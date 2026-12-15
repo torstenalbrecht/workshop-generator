@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop-Generator</title>
+<meta name="description" content="Generator für agile Workshops: Agenda mit Uhrzeiten, Methoden, Ablauf, Skizzen und Material für Retros, Kickoffs, Konfliktklärung, PI Planning und mehr.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14151a);--ink:light-dark(#1a1a1a,#e8e8e8);--mute:light-dark(#666,#9a9a9a);--g:light-dark(#1d4ed8,#6fa2ff);--gd:var(--g);--on:light-dark(#fff,#0c1530);--mist:light-dark(#f6f7f9,#1b1c22);--line:light-dark(#e0e0e0,#2b2c33);--card:light-dark(#fff,#14151a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
+.rb{height:4px;background:linear-gradient(to right,#e40303 0 16.6%,#ff8c00 16.6% 33.3%,#ffed00 33.3% 50%,#008026 50% 66.6%,#004dff 66.6% 83.3%,#750787 83.3%)}
+.cap{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-block:16px 14px}
+header h1{font-size:clamp(22px,3vw,28px)}
+header p{font-size:15px}
+header p{margin:0;color:var(--mute);max-width:60ch}
+</style>
+<header><div class="rb"></div><div class="wrap">
+  <h1>Workshop-Generator</h1>
+  <p>Format, Dauer, Gruppe und Setting wählen – du bekommst eine moderierbare Agenda mit Methoden, Ablauf und Material.</p>
+</div></header>
+
+<style>
+main .wrap{display:grid;gap:28px;padding-block:24px 48px}
+@media(min-width:900px){main .wrap{grid-template-columns:320px minmax(0,1fr);align-items:start}form{position:sticky;top:16px}}
+form{display:grid;gap:18px;background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:20px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lbl{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chips input:checked+label{background:var(--g);border-color:var(--g);color:var(--on);font-weight:600}
+.chips input:focus-visible+label{outline:3px solid var(--g);outline-offset:2px}
+.in{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.size{display:flex;gap:10px;align-items:center}.size input[type=range]{flex:1;accent-color:var(--g);min-height:44px}
+.size output{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;width:2.4em;text-align:end}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--g);color:var(--on);border-color:var(--g)}
+.btn:hover{border-color:var(--g);color:var(--g)}
+</style>
+<main><div class="wrap">
+<form id="f" autocomplete="off">
+  <fieldset><legend>Format</legend><div class="chips" id="fmt"></div></fieldset>
+  <fieldset><legend>Dauer</legend><div class="chips" id="dur"></div></fieldset>
+  <div><label class="lbl" for="size">Teilnehmende</label>
+    <div class="size"><input type="range" id="size" min="2" max="150" value="8"><output id="sizeo" for="size">8</output></div></div>
+  <fieldset><legend>Setting</legend><div class="chips" id="mode"></div></fieldset>
+  <div class="row2">
+    <div><label class="lbl" for="start">Beginn</label><input class="in" type="time" id="start" value="09:00"></div>
+    <div><label class="lbl" for="seed">Variante</label><button type="button" class="btn" id="seed" style="width:100%">Neu würfeln</button></div>
+  </div>
+  <div><label class="lbl" for="topic">Anlass / Thema (optional)</label><input class="in" id="topic" placeholder="z. B. Retro Sprint 42"></div>
+</form>
+
+<style>
+.out{display:grid;gap:22px}
+.band{border:1px solid var(--line);border-radius:10px;padding:18px 22px;display:grid;gap:14px;background:var(--bg)}
+.band h2{font-size:clamp(22px,3vw,30px)}
+.band .sub{color:var(--mute);font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:10px 32px}
+.figs div{display:grid}.figs b{font-size:clamp(22px,2.6vw,28px);line-height:1.15;font-variant-numeric:tabular-nums}.figs span{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.flow{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:var(--line)}
+.flow i{display:block;background:var(--g)}.flow i.p{background:var(--mute);opacity:.35}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.bar h3{font-size:22px}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<section class="out" aria-live="polite">
+  <div class="band" id="band"></div>
+  <div class="bar"><h3>Ablauf</h3><div class="btns"><button type="button" class="btn" id="copy">Als Markdown kopieren</button></div></div>
+
+<style>
+ol.ag{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ag li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ag .t{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;line-height:1.3}
+.ag .t small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.ag .ph{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.ag h4{font-size:18px;font-weight:700;line-height:1.25;letter-spacing:-.01em;margin:2px 0 4px}
+.ag p{margin:0;color:var(--mute);font-size:15px;max-width:70ch}
+.ag .dur{height:6px;border-radius:3px;background:var(--g);margin:8px 0 2px;max-width:100%}
+.ag li.pause{background:var(--mist);padding-inline:12px;border-radius:10px;border:0;margin:6px 0}
+.ag li.pause .dur{background:var(--mute);opacity:.4}
+.ag details{margin-top:8px}
+.ag summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+.ag ol.st{margin:6px 0 8px;padding-left:20px;font-size:15px}
+.ag .meta{font-size:14px;margin:2px 0}
+.ag .re{margin-top:8px;min-height:36px;padding:4px 12px;font-size:13px}
+.ag .pic{grid-column:2;max-width:320px;margin-top:6px}
+@media(min-width:700px){.ag li.m{grid-template-columns:62px minmax(0,1fr) 220px}.ag li.m .pic{grid-column:3;grid-row:1;margin-top:0}}
+.sk{width:100%;height:auto;display:block}.sk .bg{fill:var(--mist);stroke:var(--line)}.sk text{fill:var(--ink);font:500 11px -apple-system,"Segoe UI",Roboto,sans-serif}.sk .sm{font-size:9.5px}.sk .b{font-weight:700}.sk .wt{fill:var(--on)}.sk .dk{fill:#0b0b10}
+.sk .ln{stroke:var(--mute);stroke-width:1.5;fill:none}.sk .dsh{stroke-dasharray:4 4}.sk .nl{stroke:#0b0b10;stroke-opacity:.45;stroke-width:1.5}.sk .nl2{stroke:var(--mute);stroke-width:2;stroke-linecap:round;opacity:.6}
+.sk .ac{fill:var(--g)}.sk .op{opacity:.3}.sk .acs{stroke:var(--g);stroke-width:2.5;fill:none}.sk .acf{fill:var(--g);opacity:.15}.sk .acb{fill:var(--card);stroke:var(--g);stroke-width:3}.sk .pp{fill:var(--card);stroke:var(--mute);stroke-width:1.2}.sk .mu{fill:var(--mute)}.sk .red{stroke:#e6261f;stroke-width:2;fill:none}
+.sk .ln.ac,.sk rect.ln{fill:none}
+</style>
+  <ol class="ag" id="ag"></ol>
+  <p class="note" id="copied" hidden></p>
+
+<style>
+.two{display:grid;gap:22px}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.box h3{font-size:20px;margin-bottom:10px}
+.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}
+textarea.md{width:100%;min-height:220px;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+</style>
+  <div class="two">
+    <div class="box"><h3>Material</h3><ul id="mat"></ul></div>
+    <div class="box"><h3>Moderationstipps</h3><ul id="tips"></ul></div>
+  </div>
+  <textarea class="md" id="md" hidden readonly aria-label="Agenda als Markdown"></textarea>
+  <p class="note" id="lib"></p>
+</section>
+</div></main>
+
+<script>
+{
+const P={check:'Check-in',energy:'Energizer',know:'Kennenlernen',gather:'Daten sammeln',insight:'Erkenntnisse gewinnen',decide:'Entscheiden & Maßnahmen',close:'Abschluss',vision:'Vision & Ziele',roles:'Rollen & Verantwortung',agree:'Vereinbarungen',context:'Kontext klären',explore:'Erkunden',slice:'Schneiden & Priorisieren',estimate:'Schätzen',problem:'Problem verstehen',ideas:'Ideen entwickeln',select:'Auswählen',ground:'Rahmen & Gesprächsregeln',persp:'Perspektiven hören',needs:'Interessen & Bedürfnisse',options:'Lösungen entwickeln',settle:'Vereinbarung treffen',biz:'Business-Kontext',arch:'Architektur & Arbeitsweise',plan:'Team-Planung',deps:'Abhängigkeiten',risk:'Risiken',commit:'Commitment',piclose:'Abschluss'};
+const F={
+ retro:{n:'Retrospektive',ph:[['check',10],['gather',28],['insight',28],['decide',22],['close',8]]},
+ kickoff:{n:'Team-Kickoff',ph:[['check',6],['know',18],['vision',20],['roles',18],['agree',18],['decide',12],['close',8]]},
+ vision:{n:'Produktvision & Ziele',ph:[['check',7],['context',15],['vision',33],['select',20],['decide',15],['close',7]]},
+ story:{n:'Story Mapping & Refinement',ph:[['check',6],['context',12],['explore',32],['slice',22],['estimate',18],['close',7]]},
+ ideation:{n:'Ideenfindung',ph:[['check',7],['problem',20],['ideas',33],['select',20],['decide',13],['close',7]]},
+ agree:{n:'Team-Vereinbarungen',ph:[['check',8],['gather',22],['insight',15],['agree',35],['decide',12],['close',8]]},
+ conflict:{n:'Konfliktklärung',ph:[['check',6],['ground',9],['persp',28],['needs',22],['options',15],['settle',13],['close',7]]},
+ pi:{n:'PI Planning',ph:[['check',3],['biz',12],['arch',7],['plan',38],['deps',12],['risk',11],['commit',9],['piclose',8]]}
+};
+const D=[45,60,90,120,180,240,360,480];
+const MODES={onsite:'Vor Ort',remote:'Remote',hybrid:'Hybrid'};
+// name, phases, min, max, sizeMin, sizeMax, mode(b/o/r), desc, steps, material, remote tip
+const RAW=[
+['Wetterbericht','check',5,15,2,20,'b','Jede:r beschreibt die eigene Stimmung als Wetterlage.','Frage stellen: „Wie ist das Wetter in dir gerade?“|Reihum ein Satz pro Person, ohne Diskussion|Moderation fasst das Gesamtbild kurz zusammen','Flipchart mit Wettersymbolen','Wettersymbole aufs Board legen, jede:r setzt einen Punkt'],
+['Ein-Wort-Check-in','check',5,10,2,150,'b','Schnell, auch für große Gruppen: ein Wort zur aktuellen Verfassung.','Frage: „Mit welchem Wort kommst du heute an?“|Jede:r nennt ein Wort, ohne Erklärung|Bei Bedarf bei ein, zwei Wörtern nachfragen','—','Alle tippen ihr Wort in den Chat und schicken gleichzeitig ab'],
+['ESVP','check',5,10,4,30,'b','Explorer, Shopper, Vacationer, Prisoner: anonym abfragen, mit welcher Haltung alle da sind.','Die vier Haltungen erklären|Anonym abstimmen|Ergebnis als Balken zeigen und würdigen, nicht bewerten','Zettel, Flipchart','Anonyme Umfrage im Whiteboard- oder Meeting-Tool'],
+['Fotokarten','check know',10,20,2,16,'b','Jede:r wählt ein Bild, das zur eigenen Lage oder Erwartung passt.','Bildkarten auslegen|Jede:r wählt eine Karte zur Leitfrage des Workshops|Reihum: Warum dieses Bild? (max. 1 Min.)','Bildkarten-Set','Bildergalerie im Whiteboard, Namen ans Bild heften'],
+['Energie-Skala','check',5,10,2,150,'b','Energie und Erwartung auf einer Skala von 1–5 markieren.','Skala zeichnen|Alle setzen gleichzeitig einen Punkt|Auffälligkeiten kurz ansprechen','Flipchart, Klebepunkte','Skala im Whiteboard, jede:r zieht einen Punkt'],
+['Personal Maps','know',20,40,3,12,'b','Mindmap über sich selbst – Familie, Hobbys, Werte, Arbeit, Ziele (Management 3.0).','Jede:r zeichnet die eigene Personal Map (8 Min.)|Paarweise oder reihum vorstellen|Gegenseitig neugierige Fragen stellen','A3-Papier, Stifte','Jede:r zeichnet in einem eigenen Board-Bereich'],
+['Zwei Wahrheiten, eine Lüge','know energy',10,25,3,15,'b','Drei Aussagen über sich, die Gruppe rät die erfundene.','Drei Aussagen notieren|Reihum vorlesen, die Gruppe tippt|Auflösen – oft mit überraschenden Geschichten','Karten, Stifte','Tipps per Emoji-Reaktion'],
+['Marktplatz der Fähigkeiten','know roles',20,35,4,20,'b','Sichtbar machen, was jede:r kann und lernen möchte.','Pro Person Karten: „Das kann ich“ und „Das will ich lernen“|An der Wand clustern|Lern-Tandems und Lücken festhalten','Karten in zwei Farben','Zwei Spalten im Board, Haftnotizen mit Namen'],
+['Moving Motivators','know agree',25,45,3,10,'b','Zehn Motivationsfaktoren priorisieren und über Veränderungen sprechen (Management 3.0).','Karten nach Wichtigkeit sortieren|Markieren, was das Projekt verbessert oder verschlechtert|Paarweise oder reihum vorstellen','Moving-Motivators-Karten','Online-Kartenset im Whiteboard'],
+['Teamlandkarte','know energy',10,25,4,30,'o','Aufstellung im Raum: Wohnort, Jahre im Unternehmen, Kaffee oder Tee …','Raum als Landkarte oder Skala definieren|3–4 Fragen nacheinander, alle stellen sich auf|Kurz bei Auffälligem nachfragen','Freie Fläche im Raum','—'],
+['Gemeinsamkeiten finden','know energy',10,15,4,40,'b','Kleingruppen finden in 5 Minuten möglichst viele ungewöhnliche Gemeinsamkeiten.','Kleingruppen à 3–4|5 Minuten sammeln, Offensichtliches zählt nicht|Kurioseste Gemeinsamkeit im Plenum','—','Breakout-Rooms'],
+['Zip Zap Zop','energy',5,10,6,25,'o','Schnelles Klatsch- und Reaktionsspiel im Kreis.','Im Kreis aufstellen|Impuls mit „Zip“, „Zap“, „Zop“ weitergeben|Tempo steigern, Fehler feiern','Platz für einen Kreis','—'],
+['Kamera-Charade','energy',5,10,3,20,'r','Begriffe pantomimisch vor der Kamera darstellen, die anderen raten im Chat.','Begriffe per Privatnachricht verteilen|30 Sekunden pro Person|Wer zuerst richtig rät, ist dran','—','Begriffe vorab per Privatnachricht verteilen'],
+['Ja, genau, und …','energy',5,10,4,30,'b','Improspiel: gemeinsam einen absurden Plan bauen.','Startidee setzen (z. B. Teamevent auf dem Mond)|Reihum mit „Ja, genau, und …“ ergänzen|Kurz reflektieren: Wie fühlt sich „Ja, und“ statt „Ja, aber“ an?','—','Reihenfolge per Namensliste vorgeben'],
+['Stretch & Breathe','energy',5,5,1,100,'b','Kurze Bewegungs- und Atemeinheit.','Aufstehen und strecken|Drei tiefe Atemzüge|Schultern kreisen, weiter geht’s','—','Kameras an und gemeinsam mitmachen'],
+['Mad Sad Glad','gather',15,30,3,15,'b','Was hat geärgert, traurig gemacht, gefreut?','Drei Spalten vorbereiten|Stilles Schreiben (5–7 Min.)|Reihum vorstellen und clustern','Haftnotizen, Stifte, Flipchart','Drei Spalten im Whiteboard, stilles Schreiben mit Timer'],
+['Start Stop Continue','gather agree',15,30,3,15,'b','Was sollten wir anfangen, lassen, beibehalten?','Drei Spalten vorbereiten|Stilles Schreiben (5 Min.)|Vorstellen, Dubletten zusammenlegen','Haftnotizen, Stifte, Flipchart','Drei Spalten im Whiteboard'],
+['Timeline','gather persp',25,45,3,12,'b','Ereignisse des Zeitraums auf einer Zeitachse, darüber die Stimmungskurve.','Zeitachse an die Wand|Jede:r ergänzt Ereignisse (Farbe je Art)|Stimmungskurve zeichnen, Muster besprechen','Packpapier, Haftnotizen in 3 Farben','Zeitachse mit Datumsmarken im Whiteboard'],
+['4L','gather',15,30,3,15,'b','Liked, Learned, Lacked, Longed for.','Vier Felder vorbereiten|Stilles Schreiben (6 Min.)|Feld für Feld vorstellen und clustern','Haftnotizen, Flipchart','Vier Felder im Whiteboard'],
+['Segelboot','gather insight',20,40,3,15,'b','Wind (was treibt), Anker (was bremst), Klippen (Risiken), Insel (Ziel).','Boot, Insel, Wind, Anker und Klippen zeichnen|Erst die Insel klären, dann still schreiben|Anker und Klippen gemeinsam vertiefen','Großes Plakat, Haftnotizen','Fertige Segelboot-Vorlage im Whiteboard'],
+['Starfish','gather',20,35,3,15,'b','Mehr davon, weniger davon, anfangen, aufhören, beibehalten.','Seestern mit fünf Feldern zeichnen|Stilles Schreiben (7 Min.)|Feld für Feld besprechen','Plakat, Haftnotizen','Starfish-Vorlage im Whiteboard'],
+['Lean Coffee','gather insight',30,90,3,20,'b','Die Agenda entsteht aus der Gruppe; Themen werden in Timeboxes besprochen.','Themen sammeln, eins pro Karte|Mit Punkten abstimmen und sortieren|Je 8 Min. diskutieren, per Daumen verlängern oder weiter','Karten, Klebepunkte, Timer','Kanban-Spalten „Offen / Läuft / Erledigt“ im Board'],
+['5 Warum','insight problem',15,30,2,12,'b','Fünfmal „Warum?“ fragen, um von Symptom zur Ursache zu gelangen.','Ein Problem klar formulieren|Kette aus Warum-Fragen aufschreiben|Ursache prüfen: Würde ihre Behebung das Problem lösen?','Flipchart','Bei mehreren Themen: Breakout-Rooms je Thema'],
+['Fischgräte (Ishikawa)','insight problem',25,45,3,12,'b','Ursachen nach Kategorien wie Mensch, Methode, Technik, Umfeld strukturieren.','Problem an den Fischkopf|Ursachen je Gräte sammeln|Die wahrscheinlichsten Ursachen markieren','Packpapier, Haftnotizen','Fischgräten-Vorlage im Whiteboard'],
+['1-2-4-All','insight ideas agree vision options',15,25,4,60,'b','Liberating Structure: allein, zu zweit, zu viert, dann im Plenum.','1 Min. still allein nachdenken|2 Min. zu zweit austauschen|4 Min. zu viert Muster suchen|5 Min. Plenum: je Gruppe eine Erkenntnis','Karten, Stifte','Breakout-Rooms in zwei Wellen'],
+['Einflusskreis','insight',15,25,3,15,'b','Themen sortieren: kontrollieren wir, beeinflussen wir, nehmen wir hin.','Drei Kreise zeichnen|Gesammelte Themen einsortieren|Energie auf die inneren Kreise lenken','Flipchart, Haftnotizen','Drei Kreise im Whiteboard'],
+['Troika Consulting','insight problem',20,35,3,30,'b','Liberating Structure: Eine Person schildert ein Anliegen, zwei beraten, während sie zuhört.','Dreiergruppen bilden|2 Min. Anliegen schildern, 1 Min. Rückfragen|Person dreht sich weg, die anderen beraten 4 Min.|Rollen tauschen','—','Breakout-Rooms à 3, Kamera der Fragenden aus'],
+['Fishbowl','insight agree',25,45,8,40,'b','Kleiner Innenkreis diskutiert, der Außenkreis hört zu und kann einsteigen.','4–5 Stühle innen, einer bleibt frei|Wer etwas beitragen will, setzt sich auf den freien Stuhl|Jemand aus dem Innenkreis macht Platz','Stuhlkreis','Innenkreis mit Kamera an, Außenkreis per Handheben'],
+['Dot-Voting','decide select',5,15,3,150,'b','Jede:r verteilt drei Punkte auf die wichtigsten Themen.','Optionen sichtbar aufhängen|Gleichzeitig punkten|Top 2–3 markieren','Klebepunkte','Voting-Funktion des Whiteboards'],
+['Maßnahmen: Wer, was, bis wann','decide',10,25,2,20,'b','Top-Themen in kleine, überprüfbare Experimente übersetzen – mit Owner und Termin.','Pro Top-Thema eine konkrete Maßnahme formulieren|Owner und Termin festlegen|Prüfen: Ist das in der nächsten Iteration machbar?','Flipchart','Tabelle im Board, direkt ins Backlog übertragen'],
+['Fist of Five','decide agree settle commit',5,10,3,40,'b','Zustimmung mit 0–5 Fingern zeigen; unter 3 wird nachgefragt.','Vorschlag laut vorlesen|Alle zeigen gleichzeitig|Bei 0–2: Bedenken anhören, ggf. anpassen','—','Zahl gleichzeitig in den Chat'],
+['Impact-Effort-Matrix','select decide',15,30,3,20,'b','Optionen nach Wirkung und Aufwand einordnen.','2×2-Matrix zeichnen|Optionen gemeinsam platzieren|Quick Wins und große Hebel auswählen','Flipchart, Haftnotizen','Matrix-Vorlage im Whiteboard'],
+['Konsent-Runde','decide agree settle',10,25,3,15,'b','Soziokratisch: Gibt es schwerwiegende Einwände? Wenn nicht, gilt der Vorschlag.','Vorschlag vorstellen, Verständnisfragen|Reaktionsrunde|Einwände prüfen und Vorschlag anpassen','—','Reihenfolge per Namensliste'],
+['ROTI','close piclose',5,10,3,150,'b','Return on Time Invested: Wie viel war der Workshop die Zeit wert (0–5)?','Skala zeigen|Alle stimmen gleichzeitig ab|Ein, zwei Stimmen begründen lassen','Flipchart, Klebepunkte','Umfrage oder Skala im Board'],
+['Ein Satz zum Mitnehmen','close',5,10,2,30,'b','Jede:r nennt in einem Satz, was er oder sie mitnimmt.','Frage stellen|Reihum je ein Satz|Moderation dankt, keine Diskussion','—','Im Chat sammeln, dann zwei, drei vorlesen'],
+['Plus/Delta','close piclose',5,15,2,40,'b','Was war gut, was ändern wir beim nächsten Mal?','Zwei Spalten|Kurz still schreiben|Vorlesen, mitnehmen','Flipchart, Haftnotizen','Zwei Spalten im Board'],
+['Helped, Hindered, Hypothesis','close',10,15,3,20,'b','Was hat geholfen, was behindert, was probieren wir nächstes Mal?','Drei Spalten|Stilles Schreiben (3 Min.)|Kurz vorstellen','Flipchart, Haftnotizen','Drei Spalten im Board'],
+['Wertschätzungsrunde','close',5,15,3,15,'b','Jede:r bedankt sich bei jemandem für etwas Konkretes.','Reihum oder frei|Konkretes Verhalten benennen|Einfach annehmen, nicht relativieren','—','Kudos-Karten im Board'],
+['Product Vision Board','vision',30,60,3,15,'b','Vision, Zielgruppe, Bedürfnisse, Produkt und Geschäftsziele auf einer Seite (nach Roman Pichler).','Vision in einem Satz entwerfen|Felder in Kleingruppen füllen|Zusammenführen und Lücken markieren','Plakat mit Vorlage, Haftnotizen','Vorlage im Whiteboard'],
+['Elevator Pitch','vision',20,40,3,20,'b','Produktpositionierung nach dem Muster von Geoffrey Moore: Für … die … ist unser … das …','Vorlage erklären|Kleingruppen schreiben je einen Pitch|Vorlesen, beste Teile kombinieren','Flipchart','Gemeinsames Textdokument'],
+['Cover Story','vision',30,50,4,24,'b','Gruppen gestalten das Titelblatt eines Magazins über ihren Erfolg in zwei Jahren.','Kleingruppen bilden|Schlagzeile, Bilder, Zitate, Zahlen gestalten (20 Min.)|Galerie: vorstellen und Gemeinsamkeiten herausarbeiten','Plakate, Stifte, Zeitschriften','Cover-Vorlage pro Gruppe im Board'],
+['Remember the Future','vision',25,45,4,20,'b','Rückblick aus der Zukunft: „Ein Jahr später – was ist passiert, dass wir erfolgreich waren?“','Szenario setzen|Still Ereignisse aus der „Vergangenheit“ notieren|Clustern, daraus Ziele ableiten','Haftnotizen, Wand','Zeitstrahl im Board'],
+['Product Box','vision ideas',30,50,4,20,'b','Eine Verpackung für das Produkt entwerfen: Name, Slogan, drei Kernnutzen.','Kleingruppen bilden|Box oder Plakat gestalten (20 Min.)|Jede Gruppe „verkauft“ ihre Box in 2 Min.','Kartons oder Plakate, Stifte','Box-Vorlage im Board'],
+['OKR-Entwurf','vision decide',30,60,3,15,'b','Ein inspirierendes Objective mit 2–4 messbaren Key Results formulieren.','Objective-Kandidaten sammeln und eins wählen|Key Results entwerfen: Ergebnis, nicht Aufgabe|Messbarkeit und Ambition prüfen','Flipchart','Gemeinsames Dokument'],
+['Rollen-Erwartungen','roles',20,40,3,15,'b','Pro Rolle: Was erwarten die anderen, was bietet die Rolle selbst an?','Rollen-Plakate aufhängen|Alle schreiben Erwartungen an jede Rolle|Rolleninhaber:innen antworten und klären','Plakate je Rolle','Ein Bereich pro Rolle im Board'],
+['RACI light','roles',20,40,3,15,'b','Für zentrale Aufgaben klären: verantwortlich, rechenschaftspflichtig, konsultiert, informiert.','Wichtigste 8–12 Aufgaben listen|Matrix gemeinsam füllen|Lücken und Doppelungen besprechen','Flipchart oder Tabelle','Tabelle im Board'],
+['Delegation Poker','roles',30,45,3,10,'b','Für typische Entscheidungen die Delegationsstufe 1–7 klären (Management 3.0).','Entscheidungen sammeln|Alle legen gleichzeitig eine Karte|Extreme begründen, Stufe festlegen','Delegation-Poker-Karten','Gleichzeitig Zahl in den Chat'],
+['Team Canvas','roles agree vision',45,90,3,12,'b','Ziele, Werte, Rollen, Regeln, Stärken und Schwächen auf einer Leinwand.','Canvas erklären|Felder nacheinander füllen, erst still, dann gemeinsam|Offene Punkte markieren','Großes Canvas-Plakat, Haftnotizen','Canvas-Vorlage im Board'],
+['Working Agreement','agree',25,45,3,15,'b','Gemeinsame Spielregeln, die das Team selbst formuliert und unterschreibt.','Leitfrage: „Was brauchen wir, um gut zusammenzuarbeiten?“|Sammeln und clustern|Auf 5–7 konkrete Regeln verdichten','Flipchart, Haftnotizen','Gemeinsames Dokument, das alle „unterschreiben“'],
+['Definition of Done','agree',20,40,3,12,'b','Festlegen, wann ein Inkrement wirklich fertig ist.','Kriterien sammeln (Code, Tests, Doku …)|Realistisch vs. Wunsch trennen|Verbindliche Liste beschließen','Flipchart','Checkliste im Wiki'],
+['Kommunikationsvereinbarung','agree settle',20,35,3,20,'b','Kanäle, Reaktionszeiten, Meeting-Regeln und Kernzeiten festlegen.','Kanäle auflisten|Pro Kanal: wofür, wie schnell?|Vereinbarung schriftlich festhalten','Flipchart','Tabelle im Board'],
+['Wertekarten','agree know',20,40,3,15,'b','Die 3–5 wichtigsten Werte wählen und mit beobachtbarem Verhalten unterlegen.','Wertekarten auslegen, jede:r wählt drei|Gemeinsam auf 3–5 verdichten|Pro Wert: Woran merkt man ihn im Alltag?','Wertekarten-Set','Werteliste mit Voting im Board'],
+['Stakeholder-Map','context',20,40,3,15,'b','Wer ist betroffen, wer hat Einfluss? Interesse-Einfluss-Matrix.','Stakeholder sammeln|In die Matrix einordnen|Pro Quadrant den Umgang klären','Flipchart, Haftnotizen','Matrix-Vorlage im Board'],
+['Persona-Sketch','context explore problem',20,40,3,15,'b','Typische Nutzer:innen skizzieren: Ziele, Schmerzen, Kontext.','2–3 Personas auswählen|Steckbrief in Kleingruppen|Vorstellen und schärfen','Persona-Vorlage','Persona-Vorlage im Board'],
+['Problem Statement','context problem',15,25,3,15,'b','Problem in einem prüfbaren Satz formulieren: Wer hat welches Problem, mit welcher Folge?','Einzeln formulieren|Paarweise verdichten|Gemeinsam auf eine Fassung einigen','Flipchart','Gemeinsames Dokument'],
+['Impulsvortrag','context biz arch',10,20,2,100,'b','Kurzer Input zu Ausgangslage, Daten und Rahmen, danach Fragen.','Max. 10 Min. Input|Verständnisfragen sammeln|Offene Punkte parken','Beamer oder Plakat','Bildschirm teilen, Fragen im Chat'],
+['User Story Map','explore slice',45,90,3,10,'b','Nutzerreise als Rückgrat, darunter Aktivitäten und Stories (nach Jeff Patton).','Nutzerschritte von links nach rechts|Darunter Details und Varianten|Gemeinsam die ganze Story erzählen','Lange Wand, Haftnotizen in 3 Farben','Story-Mapping-Vorlage im Board'],
+['Example Mapping','explore slice',25,40,3,6,'b','Story mit Regeln, Beispielen und offenen Fragen ausleuchten (Three Amigos).','Story auf gelbe Karte|Regeln blau, Beispiele grün, Fragen rot|Nach 25 Min. prüfen: bereit oder zu groß?','Karten in 4 Farben','Farbige Karten im Board'],
+['Event Storming light','explore',45,90,4,12,'b','Fachliche Ereignisse in zeitlicher Reihenfolge sammeln und Hotspots finden.','Ereignisse („Antrag gestellt“) still sammeln|Zeitlich ordnen|Hotspots und offene Fragen markieren','Lange Papierbahn, orangene Haftnotizen','Event-Storming-Vorlage im Board'],
+['Customer Journey','explore problem',30,60,3,12,'b','Phasen, Berührungspunkte, Gefühle und Schmerzpunkte der Kund:innen.','Phasen festlegen|Pro Phase Touchpoints und Gefühle|Größte Schmerzpunkte markieren','Packpapier, Haftnotizen','Journey-Vorlage im Board'],
+['Release-Schnitt','slice',20,40,3,10,'b','Die Story Map horizontal schneiden: Was ist das kleinste Release mit echtem Nutzen?','Ziel des ersten Releases benennen|Linie ziehen, nur das Nötigste darüber|Folgereleases grob skizzieren','Klebeband, Haftnotizen','Linien im Board'],
+['SPIDR-Splitting','slice',20,40,3,10,'b','Große Stories nach Spike, Path, Interface, Data, Rules teilen (Mike Cohn).','Zu große Story wählen|Für jede SPIDR-Dimension einen Schnitt probieren|Den Schnitt mit dem meisten Nutzen wählen','Karten','Karten im Board'],
+['MoSCoW','slice select',15,30,3,15,'b','Must, Should, Could, Won’t – klare Priorisierung.','Vier Spalten|Gemeinsam einsortieren, „Must“ knapp halten|„Won’t“ bewusst benennen','Flipchart, Haftnotizen','Vier Spalten im Board'],
+['Magic Estimation','estimate',15,30,3,12,'b','Stille Schnellschätzung vieler Items auf einer Skala.','Skala auslegen, Items verteilen|Reihum still legen oder verschieben|Strittige Items markieren und besprechen','Karten mit Fibonacci-Skala','Skala im Board, Items verschieben'],
+['Planning Poker','estimate',20,45,3,10,'b','Gemeinsame Schätzung mit verdeckten Karten.','Story vorstellen, Fragen klären|Gleichzeitig aufdecken|Extremwerte begründen, erneut schätzen','Planning-Poker-Karten','Online-Poker-Tool'],
+['T-Shirt-Größen','estimate',10,25,3,15,'b','Grobe Größen XS bis XL für frühe Planung.','Größen definieren und Referenz wählen|Items zuordnen|Größte Unsicherheiten notieren','Karten','Spalten im Board'],
+['How Might We','problem ideas',15,30,3,20,'b','Probleme als „Wie könnten wir …“-Fragen umformulieren.','Schmerzpunkte sammeln|Jede:r schreibt HMW-Fragen|Clustern und die stärkste Frage wählen','Haftnotizen','Haftnotizen im Board'],
+['Empathy Map','problem',20,40,3,15,'b','Was sagt, denkt, tut und fühlt die Zielgruppe?','Vier Felder um eine Person zeichnen|Still füllen|Widersprüche und Erkenntnisse besprechen','Plakat, Haftnotizen','Empathy-Map-Vorlage im Board'],
+['Crazy 8s','ideas',10,20,2,20,'b','Acht Ideen-Skizzen in acht Minuten.','Blatt in 8 Felder falten|8 Min., eine Skizze pro Minute|Kurz vorstellen','A4-Papier, Filzstifte','Papier vor die Kamera halten oder fotografieren'],
+['Brainwriting 6-3-5','ideas',25,40,4,30,'b','Sechs Personen, drei Ideen, fünf Minuten – dann weitergeben.','Gruppen à 6, je ein Blatt|3 Ideen in 5 Min., dann weiterreichen|Nach 6 Runden: Ideen sichten','Vorlage 6-3-5','Gemeinsame Tabelle, Spalte pro Runde'],
+['Lightning Demos','ideas',20,40,3,12,'b','Inspiration aus anderen Produkten und Branchen in 3-Minuten-Demos.','Jede:r sucht 1–2 Beispiele|3 Min. Demo pro Person|Ideen als Skizze festhalten','Beamer, Papier','Bildschirm teilen'],
+['Kopfstand-Methode','ideas',20,30,3,20,'b','Umgekehrt fragen: Wie machen wir es garantiert schlimmer? Dann ins Gegenteil drehen.','Kopfstand-Frage stellen|Schlimme Ideen sammeln (Spaß erlaubt)|Ins Gegenteil drehen und brauchbare Ideen markieren','Haftnotizen','Haftnotizen im Board'],
+['25/10 Crowd Sourcing','select',20,30,10,60,'b','Liberating Structure: Ideen werden reihum mit 1–5 bewertet, die Top 10 bleiben.','Jede:r schreibt eine kühne Idee auf eine Karte|Karten 5 Runden lang tauschen und bewerten|Punkte addieren, Top 10 vorstellen','Karteikarten','Ideen-Tabelle mit Bewertungsspalten'],
+['Gallery Walk','select ideas',15,30,4,30,'b','Ergebnisse hängen aus, alle gehen herum, kommentieren und punkten.','Ergebnisse aufhängen|In Ruhe herumgehen, Fragen und Plus notieren|Zum Schluss Punkte vergeben','Wandfläche, Haftnotizen, Punkte','Alle Ergebnisse auf einer Board-Fläche'],
+['Konfliktbarometer','ground',5,10,2,15,'b','Jede:r schätzt anonym ein, wie belastend der Konflikt gerade ist (1–10).','Skala erklären|Anonym auf Zettel schreiben, einsammeln|Verteilung zeigen, nicht kommentieren','Zettel, Flipchart','Anonyme Umfrage'],
+['Ziel & Rahmen klären','ground',5,15,2,15,'b','Moderation erklärt Anlass, Ablauf, Allparteilichkeit und Ergebnisoffenheit.','Anlass neutral benennen|Ablauf und Rolle der Moderation erklären|Erwartungen der Beteiligten kurz abfragen','Flipchart mit Ablauf','Ablauf im Board sichtbar halten'],
+['Gesprächsregeln vereinbaren','ground',10,20,2,15,'b','Regeln wie ausreden lassen, Ich-Botschaften, Vertraulichkeit und Stopp-Recht gemeinsam festlegen.','Regeln vorschlagen und ergänzen lassen|Jede:r stimmt ausdrücklich zu|Regeln sichtbar aufhängen','Flipchart','Regeln im Board, Zustimmung per Handzeichen'],
+['Kontrollierter Dialog','persp needs',20,45,2,8,'b','Bevor jemand antwortet, fasst er oder sie zusammen, was die andere Seite gesagt hat – bis diese bestätigt.','Person A schildert ihre Sicht (max. 5 Min.)|B fasst zusammen, A bestätigt oder korrigiert|Dann Rollentausch','—','Kameras an, Moderation achtet auf Sprechreihenfolge'],
+['Perspektivwechsel','persp',20,40,2,8,'b','Beteiligte schildern den Konflikt aus der Sicht der jeweils anderen Seite.','Jede Seite schildert zuerst die eigene Sicht|Dann aus der Sicht der anderen sprechen|Die andere Seite sagt, was gut getroffen war','Zwei Stühle','Moderation fragt: „Was würde X dazu sagen?“'],
+['Konfliktlandkarte','persp',20,40,2,12,'b','Beteiligte, Beziehungen, Themen und Spannungen visualisieren.','Beteiligte als Kreise anordnen|Beziehungen und Spannungen als Linien|Gemeinsam auf Kernthemen schauen','Packpapier, Stifte','Vorlage im Board'],
+['Eisberg-Modell','needs',20,40,2,12,'b','Unter den sichtbaren Positionen liegen Interessen, Bedürfnisse und Werte.','Eisberg zeichnen, Positionen oben eintragen|Je Position fragen: Worum geht es dir eigentlich?|Gemeinsame Interessen markieren','Flipchart','Eisberg-Vorlage im Board'],
+['Gewaltfreie Kommunikation','needs',25,45,2,10,'b','Vier Schritte nach Marshall Rosenberg: Beobachtung, Gefühl, Bedürfnis, Bitte.','Die vier Schritte kurz erklären|Jede Seite formuliert ein Anliegen in vier Schritten|Die andere Seite spiegelt Bedürfnis und Bitte','Karten mit den vier Schritten, Gefühls- und Bedürfnisliste','Listen als Bild im Board'],
+['Bedürfnis-Matrix','needs',20,35,2,12,'b','Gemeinsame, unterschiedliche und widersprüchliche Bedürfnisse sichtbar machen.','Bedürfnisse je Seite sammeln|In „gemeinsam / unterschiedlich / im Konflikt“ sortieren|Auf das Gemeinsame aufbauen','Flipchart, Haftnotizen','Drei Spalten im Board'],
+['Optionen ohne Bewertung','options',15,30,2,12,'b','Lösungsideen sammeln, ohne sie sofort zu bewerten.','Leitfrage: „Was könnte uns beiden helfen?“|Alles sammeln, Kritik ist verboten|Erst danach gemeinsam sichten','Haftnotizen','Haftnotizen im Board'],
+['Win-Win-Tafel','options',20,35,2,12,'b','Optionen danach prüfen, wie gut sie die Interessen beider Seiten erfüllen (Harvard-Konzept).','Optionen auflisten|Je Option: Nutzen für Seite A und Seite B (1–5)|Optionen mit hohem Wert für beide vertiefen','Flipchart','Tabelle im Board'],
+['Konfliktvereinbarung','settle',15,30,2,12,'b','Konkrete, überprüfbare Vereinbarungen mit Folgetermin festhalten.','Vereinbarungen konkret formulieren: wer, was, ab wann|Was tun wir, wenn es wieder hakt?|Folgetermin in 4–6 Wochen festlegen','Flipchart','Gemeinsames Dokument'],
+['Blitzlicht','close',5,10,2,30,'b','Jede:r sagt kurz, wie es ihm oder ihr jetzt geht.','Frage stellen|Reihum ein, zwei Sätze|Keine Diskussion, nur zuhören','—','Reihenfolge per Namensliste'],
+['Business-Kontext','biz',30,60,10,150,'b','Business Owner oder Führung schildern Lage, Markt und Ziele für das nächste Inkrement.','Rückblick auf das letzte PI|Strategische Ziele und Rahmen|Fragen aus den Teams','Beamer, Mikrofon','Livestream, Fragen im Chat sammeln'],
+['Produktvision & Top-Features','biz',30,60,10,150,'b','Product Management stellt Vision und priorisierte Features für das PI vor.','Vision und Zielbild|Top-Features mit Nutzen und Akzeptanzkriterien|Fragen klären','Beamer, Feature-Liste','Bildschirm teilen, Feature-Liste vorab verschicken'],
+['Architekturvision & Enabler','arch',20,45,10,150,'b','System-Architektur stellt technische Vision, Enabler und Leitplanken vor.','Architektur-Zielbild|Notwendige Enabler fürs PI|Technische Risiken und Fragen','Beamer','Bildschirm teilen'],
+['Arbeitsweisen-Update','arch',10,20,10,150,'b','Änderungen an Prozessen, Tools und Rahmenbedingungen vorstellen.','Was ändert sich?|Warum?|Wer hilft bei Fragen?','Beamer','Bildschirm teilen'],
+['Team-Breakouts','plan',60,180,5,150,'b','Teams planen ihre Iterationen: Features in Stories zerlegen, Kapazität einplanen, Abhängigkeiten finden.','Kapazität je Iteration ermitteln|Features in Stories zerlegen und einplanen|Entwurf der Team-PI-Ziele und Risiken','Team-Boards, Haftnotizen, Story-Karten','Ein Breakout-Room und Board-Bereich pro Team'],
+['Kapazitätsplanung','plan',15,30,5,150,'b','Verfügbare Kapazität je Team und Iteration ermitteln (Urlaub, Feiertage, Grundlast).','Abwesenheiten eintragen|Grundlast und Wartung abziehen|Kapazität je Iteration festhalten','Team-Board','Tabelle im Board'],
+['PI-Ziele formulieren','plan commit',20,40,5,150,'b','Teams formulieren ihre PI-Ziele, getrennt nach verbindlich und unverbindlich.','Ziele aus den geplanten Features ableiten|Verbindliche und unverbindliche Ziele trennen|Ziele verständlich für Business Owner formulieren','Flipchart je Team','Ziele im Team-Bereich des Boards'],
+['Draft Plan Review','plan deps',30,60,10,150,'b','Jedes Team stellt seinen Planentwurf vor: Kapazität, Ziele, Risiken, Abhängigkeiten.','Je Team 5–7 Min. Vorstellung|Rückfragen von Business Ownern und anderen Teams|Offene Punkte für die nächste Breakout-Runde sammeln','Beamer, Team-Boards','Teams teilen nacheinander ihren Board-Bereich'],
+['Program Board','deps',30,60,10,150,'b','Features, Meilensteine und Abhängigkeiten zwischen Teams auf einem Board, Abhängigkeiten als rote Fäden.','Features je Team und Iteration einhängen|Abhängigkeiten verbinden|Kritische Ketten und Konflikte besprechen','Großes Board, Wollfaden oder Linien','Program Board im Whiteboard oder Planungstool'],
+['Scrum of Scrums','deps risk',15,30,5,150,'b','Je eine Person pro Team synchronisiert Fortschritt, Abhängigkeiten und Blocker.','Je Team: Stand, Abhängigkeiten, Blocker|Lösungen direkt verabreden|Offene Punkte ans Management Review','Flipchart','Eigener Call mit einer Person je Team'],
+['ROAM-Board','risk',20,45,5,150,'b','Risiken gemeinsam als Resolved, Owned, Accepted oder Mitigated einordnen.','Risiken der Teams vorlesen|Gemeinsam ROAM-Kategorie zuordnen|Owner für „Owned“-Risiken festlegen','Board mit vier Feldern','ROAM-Vorlage im Board'],
+['Management Review','risk',30,60,5,150,'b','Führung und Business Owner passen Scope, Ziele oder Ressourcen an, wo der Plan nicht aufgeht.','Probleme aus den Breakouts sammeln|Entscheidungen zu Scope und Ressourcen treffen|Ergebnisse an die Teams zurückgeben','Flipchart','Separater Call, Ergebnisse im Board'],
+['Business-Value-Bewertung','commit',20,40,5,150,'b','Business Owner bewerten die PI-Ziele jedes Teams mit einem Wert von 1–10.','Business Owner gehen von Team zu Team|Ziele bewerten und begründen|Teams passen Prioritäten bei Bedarf an','Team-Boards','Business Owner wechseln durch die Breakout-Rooms'],
+['Confidence Vote','commit',10,20,5,150,'b','Alle zeigen per Fist of Five, wie sehr sie an den Plan glauben; unter 3 wird nachgefragt.','Erst je Team, dann für den Gesamtplan|Gleichzeitig abstimmen|Bei niedrigen Werten Bedenken klären, ggf. nachplanen','—','Gleichzeitig Zahl in den Chat'],
+['PI-Planning-Retro','piclose',15,30,5,150,'b','Kurze Retro zum Planungsevent selbst: Was lief gut, was verbessern wir?','Zwei Spalten: gut / besser|Stilles Schreiben oder Umfrage|Top-Verbesserungen fürs nächste PI notieren','Flipchart, Haftnotizen','Umfrage oder zwei Spalten im Board']
+];
+const M=RAW.map(r=>({n:r[0],ph:r[1].split(' '),d0:r[2],d1:r[3],s0:r[4],s1:r[5],mo:r[6],de:r[7],st:r[8].split('|'),ma:r[9],rt:r[10]}));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const r5=x=>Math.max(5,Math.round(x/5)*5);
+const modeOk=(m,mode)=>mode==='remote'?m.mo!=='o':mode==='onsite'?m.mo!=='r':m.mo==='b';
+
+function chips(el,name,opts,val){el.innerHTML=opts.map(([v,l],i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${v}"${v==val?' checked':''}><label for="${name}${i}">${l}</label>`).join('')}
+const dl=m=>m<60?m+' Min.':(m%60?(m/60).toFixed(1).replace('.',',')+' Std.':m/60+' Std.');
+
+let S={fmt:'retro',dur:90,size:8,mode:'onsite',start:'09:00',topic:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('wsgen')||'{}'))}catch(e){}
+chips($('fmt'),'fmt',Object.entries(F).map(([k,v])=>[k,v.n]),S.fmt);
+chips($('dur'),'dur',D.map(d=>[d,dl(d)]),S.dur);
+chips($('mode'),'mode',Object.entries(MODES),S.mode);
+$('size').value=S.size;$('sizeo').value=S.size;$('start').value=S.start;$('topic').value=S.topic;
+
+let blocks=[];
+
+function pick(ph,alloc,used){
+  let c=M.filter(m=>m.ph.includes(ph)&&modeOk(m,S.mode)&&S.size>=m.s0&&S.size<=m.s1&&!used.has(m.n));
+  if(!c.length)c=M.filter(m=>m.ph.includes(ph)&&modeOk(m,S.mode)&&!used.has(m.n));
+  if(!c.length)c=M.filter(m=>m.ph.includes(ph)&&!used.has(m.n));
+  if(!c.length)c=M.filter(m=>m.ph.includes(ph));
+  const g=c.filter(m=>m.d0<=alloc+5);
+  return rnd(g.length?g:c);
+}
+
+function generate(){
+  const T=+S.dur,fmt=F[S.fmt];
+  const br=T>=480?[15,60,15]:T>=360?[15,45,15]:T>=240?[15,15]:T>=180?[15]:T>=120?[10]:[];
+  const used=new Set();
+  const en=br.filter(b=>b<45).map(()=>{const m=pick('energy',5,used);used.add(m.n);return{m,ph:'energy',d:m.d0,w:0}});
+  let W=T-br.reduce((a,b)=>a+b,0)-en.reduce((a,b)=>a+b.d,0);
+  const sw=fmt.ph.reduce((a,p)=>a+p[1],0);
+  let bl=[];
+  for(const [ph,w] of fmt.ph){
+    let a=W*w/sw;const m=pick(ph,a,used);used.add(m.n);
+    let d=Math.min(Math.max(r5(a),m.d0),m.d1);bl.push({m,ph,d,w});
+    if(a-d>=15&&ph!=='check'&&ph!=='close'&&ph!=='piclose'){const m2=pick(ph,a-d,used);if(!used.has(m2.n)){used.add(m2.n);bl.push({m:m2,ph,d:Math.min(Math.max(r5(a-d),m2.d0),m2.d1),w})}}
+  }
+  let diff=W-bl.reduce((a,b)=>a+b.d,0);
+  const byW=[...bl].sort((a,b)=>b.w-a.w);
+  while(diff>=5){const g=byW.find(b=>b.d+5<=b.m.d1&&b.d<=Math.min(...byW.filter(x=>x.d+5<=x.m.d1).map(x=>x.d))+10);if(!g)break;g.d+=5;diff-=5}
+  if(diff>=5){const i=bl.findIndex(b=>b.ph==='close'||b.ph==='piclose');bl.splice(i<0?bl.length:i,0,{buf:1,ph:'buffer',d:diff});diff=0}
+  let guard=0;
+  while(diff<=-5&&guard++<200){
+    const s=byW.filter(b=>bl.includes(b)).reverse().sort((a,b)=>(b.d-b.m.d0)-(a.d-a.m.d0))[0];
+    if(s&&s.d-5>=Math.max(5,s.m.d0)){s.d-=5;diff+=5;continue}
+    const f=byW.filter(b=>bl.includes(b)&&b.d-5>=Math.max(5,Math.round(b.m.d0*.6/5)*5)).sort((a,b)=>b.d-a.d)[0];
+    if(f){f.d-=5;diff+=5;continue}
+    const rm=[...bl].filter(b=>b.ph!=='check'&&b.ph!=='close'&&b.ph!=='piclose').sort((a,b)=>a.w-b.w||a.d-b.d)[0];
+    if(!rm)break;bl.splice(bl.indexOf(rm),1);diff+=rm.d;
+  }
+  if(diff>=5){const i=bl.findIndex(b=>b.ph==='close'||b.ph==='piclose');bl.splice(i<0?bl.length:i,0,{buf:1,ph:'buffer',d:diff})}
+  // insert breaks + energizers
+  const out=[];let cum=0,bi=0,ei=0;const tot=bl.reduce((a,b)=>a+b.d,0);
+  bl.forEach((b,i)=>{out.push(b);cum+=b.d;
+    while(bi<br.length&&cum>=tot*(bi+1)/(br.length+1)&&i<bl.length-1){out.push({pause:1,d:br[bi],lunch:br[bi]>=45});if(br[bi]<45&&en[ei])out.push(en[ei++]);bi++}
+  });
+  while(bi<br.length){const i=out.length-1;out.splice(i,0,{pause:1,d:br[bi],lunch:br[bi]>=45});bi++}
+  blocks=out;render();
+}
+
+const SC=['#ffd84d','#7fe0b0','#ff9eb5','#8cc8ff','#ffb066'];
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+const fit=(x,y,t,w,o='')=>T(x,y,t,`text-anchor="middle" ${o}`+(t.length*6.2>w?` textLength="${w}" lengthAdjust="spacingAndGlyphs"`:''));
+const note=(R,x,y,c,z=22)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((R()-.5)*8).toFixed(1)})"><rect x="${-z/2}" y="${-z/2}" width="${z}" height="${z}" rx="2" fill="${c}"/><path class="nl" d="M${-z/2+4} -2h${z-8}M${-z/2+4} 4h${((z-8)*.6).toFixed(1)}"/></g>`;
+const head=(x,y,r=7,c='pp')=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/><path class="${c}" d="M${x-r*1.5} ${y+r*2.6}a${r*1.5} ${r*1.5} 0 0 1 ${r*3} 0z"/>`;
+const DR={
+cols(R,L){const n=L.length,w=300/n;let o='';L.forEach((l,i)=>{const x=10+i*w;if(i)o+=`<path class="ln" d="M${x} 14V168"/>`;o+=fit(x+w/2,28,l,w-8);const c=Math.max(1,Math.min(3,Math.floor(w/30))),k=2+Math.floor(R()*3);for(let j=0;j<k;j++)o+=note(R,x+w/2+((j%c)-(c-1)/2)*28,58+Math.floor(j/c)*32,SC[i%5])});return o},
+grid2(R,xl,yl,q){let o=`<rect class="acf" x="32" y="14" width="135" height="72"/><path class="ln" d="M30 160H305M30 160V12"/><path class="ln dsh" d="M167 14V158M32 86H305"/>`+T(303,174,xl,'text-anchor="end" class="sm"')+T(36,10,yl,'class="sm" dy="3"');
+ [[99,30],[236,30],[99,102],[236,102]].forEach(([x,y],i)=>{o+=fit(x,y,q[i],120,'class="sm"');for(let j=0;j<1+Math.floor(R()*2);j++)o+=note(R,x-16+j*32,y+28,SC[(i+j)%5],20)});return o},
+scale(R,t,l,r){const n=t.length,x0=36,x1=284;let o=`<path class="ln" d="M${x0-10} 130H${x1+10}"/>`;t.forEach((v,i)=>{const x=x0+(x1-x0)*i/(n-1);o+=`<path class="ln" d="M${x} 125V135"/>`+T(x,150,v,'text-anchor="middle" class="sm"');const k=Math.floor(R()*(i&&i<n-1?5:3));for(let j=0;j<k;j++)o+=`<circle class="ac" cx="${x}" cy="${116-j*13}" r="5"/>`});return o+T(x0-10,170,l,'class="sm"')+T(x1+10,170,r,'text-anchor="end" class="sm"')},
+hist(R,L){const n=L.length,w=260/n;let o='<path class="ln" d="M24 145H296"/>';L.forEach((l,i)=>{const h=18+R()*90,x=30+i*w+w*.15;o+=`<rect class="ac" x="${x}" y="${145-h}" width="${w*.7}" height="${h}" rx="3"/>`+fit(x+w*.35,162,l,w-4,'class="sm"')});return o},
+timeline(R,L,curve,orange){let o='<path class="ln" d="M16 100H296l-6-5m6 5-6 5"/>';const n=7;for(let i=0;i<n;i++){const x=34+i*38,up=i%2==0;o+=note(R,x,up?74:126,orange?(i==3?SC[2]:SC[4]):SC[Math.floor(R()*5)],20)}
+ if(curve){let p='M24 '+(40+R()*20);for(let i=1;i<=7;i++)p+=` L${24+i*38} ${(22+R()*36).toFixed(0)}`;o+=`<path class="acs" d="${p}"/>`}
+ if(L&&L.length){const w=280/L.length;L.forEach((l,i)=>o+=fit(20+w*i+w/2,170,l,w-6,'class="sm"'))}return o},
+circles(R,L){let o='';[78,52,26].forEach((r,i)=>o+=`<circle class="${i==2?'ac op':'pp'}" cx="160" cy="95" r="${r}"/>`);o+=T(160,30,L[0],'text-anchor="middle" class="sm"')+T(160,56,L[1],'text-anchor="middle" class="sm"')+T(160,99,L[2],'text-anchor="middle" class="sm"');
+ [[105,100],[214,112],[124,130],[196,70]].forEach(([x,y],i)=>o+=note(R,x,y,SC[i],16));return o},
+boat(R){return `<path class="ln" d="M20 40c20-8 40 8 60 0M28 56c20-8 40 8 60 0"/>`+T(24,30,'Wind','class="sm"')+
+ `<path class="pp" d="M110 104h86l-14 18h-58z"/><path class="ln" d="M153 104V38"/><path class="ac op" d="M156 42L196 98H156z"/>`+
+ `<path class="ln" d="M10 124c25-6 50 6 75 0s50 6 75 0 50 6 75 0 50 6 75 0"/>`+
+ `<path class="ln" d="M128 120V152"/><path class="ln" d="M120 146q8 10 16 0M128 152v-4"/>`+T(140,158,'Anker','class="sm"')+
+ `<path class="mu" d="M200 164l10-18 8 10 8-14 12 22z"/>`+T(206,176,'Klippen','class="sm"')+
+ `<ellipse class="ac" cx="272" cy="124" rx="36" ry="9"/><path class="ln" d="M272 118q-2-22 6-34M278 84q-14-2-22 8M278 84q12-4 20 6"/>`+T(272,146,'Insel','text-anchor="middle" class="sm"')+note(R,60,80,SC[0],18)+note(R,100,150,SC[2],18)},
+star(R,L){let o='';for(let k=0;k<5;k++){const a=(-90+72*k)*Math.PI/180;o+=`<path class="ln" d="M160 92L${(160+Math.cos(a)*82).toFixed(1)} ${(92+Math.sin(a)*82).toFixed(1)}"/>`;const b=(-54+72*k)*Math.PI/180;o+=fit(160+Math.cos(b)*66,96+Math.sin(b)*58,L[k],70,'class="sm"')+note(R,160+Math.cos(b)*32,92+Math.sin(b)*32,SC[k],14)}return o+'<circle class="ac" cx="160" cy="92" r="6"/>'},
+fish(R,L){let o='<path class="ln" d="M24 90H250"/><path class="pp" d="M250 62L304 90L250 118z"/>'+T(272,94,'Problem','text-anchor="middle" class="sm"');
+ [[110,-1],[200,-1],[110,1],[200,1]].forEach(([x,s],i)=>{o+=`<path class="ln" d="M${x} 90L${x-44} ${90+s*56}"/>`+T(x-44,90+s*68+(s>0?4:0),L[i],'text-anchor="middle" class="sm"')+note(R,x-20,90+s*26,SC[i],14)});return o},
+ice(R){return `<path class="pp" d="M136 72L160 28L184 72z"/><path class="ac op" d="M136 72L98 166H222L184 72z"/><path class="ln dsh" d="M10 72H310"/>`+
+ T(192,46,'Position: „Ich will …“','class="sm"')+T(160,104,'Interessen','text-anchor="middle"')+T(160,130,'Bedürfnisse','text-anchor="middle"')+T(160,156,'Werte','text-anchor="middle"')+T(16,88,'Wasserlinie','class="sm"')},
+mind(R,c,L){let o='';const n=L.length;L.forEach((l,i)=>{const a=(-90+i*360/n)*Math.PI/180,x=160+Math.cos(a)*112,y=92+Math.sin(a)*64;o+=`<path class="ln" d="M160 92Q${(160+Math.cos(a)*60).toFixed(1)} ${(92+Math.sin(a)*20).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}"/><rect class="pp" x="${x-36}" y="${y-11}" width="72" height="20" rx="10"/>`+fit(x,y+3,l,62,'class="sm"')});return o+`<ellipse class="ac" cx="160" cy="92" rx="36" ry="16"/>`+T(160,96,c,'text-anchor="middle" class="wt"')},
+cards(R,L){const n=L.length,rows=n>6?2:1,k=Math.ceil(n/rows),w=Math.min(60,290/k-6),h=Math.min(w*1.35,rows==2?70:110);let o='';
+ L.forEach((l,i)=>{const r=Math.floor(i/k),c=i%k,kk=r==rows-1?n-k*(rows-1):k,x=160+(c-(kk-1)/2)*(w+6),y=rows==1?92:52+r*(h+10);
+  o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((R()-.5)*6).toFixed(1)})"><rect class="pp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4"/><rect fill="${SC[i%5]}" x="${-w/2}" y="${-h/2}" width="${w}" height="6" rx="3"/>`+
+  (l?fit(0,4,l,w-6,'class="sm"'):`<circle class="ac" cx="${w/5}" cy="${-h/6}" r="5"/><path class="mu" d="M${-w/2+4} ${h/4}l${w/4} -${h/4} ${w/5} ${h/7} ${w/6} -${h/8} ${w/4} ${h/4}z"/>`)+'</g>'});return o},
+people(R,n,W){let o='';for(let i=0;i<n;i++){const a=(-90+i*360/n)*Math.PI/180,x=160+Math.cos(a)*90,y=82+Math.sin(a)*56;o+=head(x,y);if(W&&W[i])o+=fit(x,Math.sin(a)>.3?y+32:y-14,W[i],70,'class="sm"')}return o+`<ellipse class="ln dsh" cx="160" cy="90" rx="46" ry="20"/>`},
+bowl(R){let o='';for(let i=0;i<10;i++){const a=i*36*Math.PI/180;o+=head(160+Math.cos(a)*120,86+Math.sin(a)*62,6,'mu op')}for(let i=0;i<5;i++){const a=(i*72-90)*Math.PI/180,x=160+Math.cos(a)*38,y=84+Math.sin(a)*26;o+=i==0?`<circle class="ln dsh" cx="${x}" cy="${y}" r="8"/>`:head(x,y,7,'ac')}return o+T(160,174,'Innenkreis diskutiert, ein Stuhl bleibt frei','text-anchor="middle" class="sm"')},
+tiles(R){let o='';for(let i=0;i<6;i++){const x=24+(i%3)*94,y=20+Math.floor(i/3)*74;o+=`<rect class="${i==1?'acb':'pp'}" x="${x}" y="${y}" width="86" height="64" rx="6"/>`+head(x+43,y+26,9,i==1?'ac':'mu op')}return o},
+groups(R){const P=[[[0,0]],[[-9,0],[9,0]],[[-9,-9],[9,-9],[-9,9],[9,9]],[[-18,-9],[0,-9],[18,-9],[-18,9],[0,9],[18,9],[-9,0],[9,0]]];let o='';
+ P.forEach((ps,i)=>{const x=46+i*76;ps.forEach(([dx,dy])=>o+=`<circle class="ac" cx="${x+dx}" cy="${84+dy}" r="6"/>`);o+=T(x,140,['1','2','4','Alle'][i],'text-anchor="middle"')+T(x,158,['1 Min.','2 Min.','4 Min.','5 Min.'][i],'text-anchor="middle" class="sm"');if(i<3)o+=`<path class="ln" d="M${x+26} 84h22l-5-4m5 4-5 4"/>`});return o},
+canvas(R,L,c,top){let o='';const W=300,x0=10;let y0=12,H=158;if(top){o+=`<rect class="pp" x="${x0}" y="${y0}" width="${W}" height="38" rx="4"/>`+T(x0+8,y0+15,L[0],'class="sm b"')+note(R,x0+W-30,y0+21,SC[0],18);y0+=44;H-=44;L=L.slice(1)}
+ const r=Math.ceil(L.length/c),w=W/c,h=H/r;L.forEach((l,i)=>{const x=x0+(i%c)*w,y=y0+Math.floor(i/c)*h;o+=`<rect class="pp" x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="4"/>`+T(x+9,y+16,l,'class="sm b"');for(let j=0;j<1+Math.floor(R()*2);j++)o+=note(R,x+22+j*26,y+h/2+10,SC[(i+j)%5],18)});return o},
+storymap(R){let o='';for(let i=0;i<4;i++){const x=40+i*60;o+=note(R,x,30,SC[3],26);const k=2+Math.floor(R()*3);for(let j=0;j<k;j++)o+=note(R,x,66+j*32,SC[0],22)}return o+'<path class="acs dsh" d="M12 82H308"/>'+T(306,78,'Release 1','text-anchor="end" class="sm"')},
+exmap(R){let o='<rect fill="#ffd84d" x="110" y="14" width="100" height="22" rx="2"/>'+T(160,29,'Story','text-anchor="middle" class="dk"');[70,160,250].forEach((x,i)=>{o+=note(R,x,62,SC[3],26);for(let j=0;j<1+Math.floor(R()*3);j++)o+=note(R,x,96+j*26,SC[1],20)});return o+note(R,300,62,SC[2],18)+note(R,300,92,SC[2],18)},
+table(R,H,rows,mode){const n=H.length,w=300/n,rh=Math.min(24,(160-36)/rows);let o=`<rect class="acf" x="10" y="14" width="300" height="22"/>`;H.forEach((h,i)=>o+=fit(10+i*w+w/2,29,h,w-6,'class="sm b"'));
+ for(let r=0;r<rows;r++){const y=36+r*rh;o+=`<path class="ln" d="M10 ${y+rh}H310"/>`;for(let c=0;c<n;c++){const x=10+c*w;if(c==0||mode=='x')o+=`<path class="nl2" d="M${x+8} ${y+rh/2}h${(w-16)*(.4+R()*.5)}"/>`;else{const v=mode=='raci'?['R','A','C','I',''][Math.floor(R()*5)]:String(1+Math.floor(R()*(mode=='num10'?10:5)));o+=T(x+w/2,y+rh/2+4,v,'text-anchor="middle"')}}}
+ for(let c=1;c<n;c++)o+=`<path class="ln" d="M${10+c*w} 14V${36+rows*rh}"/>`;return o},
+list(R,t,I){let o=`<rect class="pp" x="64" y="10" width="192" height="162" rx="4"/>`+T(78,32,t,'class="b"');I.forEach((s,i)=>{const y=52+i*(110/Math.max(I.length,4));o+=`<rect class="${i<2?'ac':'ln'}" x="78" y="${y-9}" width="11" height="11" rx="2"/>`+T(96,y,s,'class="sm"')});return o},
+chain(R,L){const n=L.length,w=Math.min(82,290/n-8);let o='';L.forEach((l,i)=>{const x=15+i*(290/n),y=n>4?24+i*(110/(n-1)):76,last=i==n-1;o+=`<rect class="${last?'ac':'pp'}" x="${x}" y="${y}" width="${w}" height="28" rx="6"/>`+fit(x+w/2,y+18,l,w-8,`class="sm${last?' wt':''}"`);if(!last){const nx=15+(i+1)*(290/n),ny=n>4?24+(i+1)*(110/(n-1)):76;o+=`<path class="ln" d="M${x+w} ${y+14}L${nx} ${ny+14}"/>`}});return o},
+text(R,L){return `<rect class="pp" x="18" y="${92-L.length*14-10}" width="284" height="${L.length*28+20}" rx="6"/><rect class="ac" x="18" y="${92-L.length*14-10}" width="6" height="${L.length*28+20}"/>`+L.map((l,i)=>T(36,92-L.length*14+16+i*28,l,'style="font-size:13px"')).join('')},
+cover(R){return `<rect class="pp" x="104" y="10" width="112" height="162" rx="3"/><rect class="ac" x="104" y="10" width="112" height="26" rx="3"/>`+T(160,28,'2028','text-anchor="middle" class="wt b"')+
+ `<rect class="mu op" x="114" y="44" width="92" height="56" rx="2"/><path class="nl2" d="M114 114h92M114 126h70M114 144h80M114 156h56"/>`+`<rect class="pp" x="226" y="50" width="78" height="30" rx="14"/>`+T(265,69,'„Endlich!“','text-anchor="middle" class="sm"')+note(R,52,60,SC[0],22)+note(R,52,120,SC[2],22)},
+box(R){return `<path class="pp" d="M120 52h80l26-22h-80z"/><path class="ac op" d="M200 52l26-22v108l-26 22z"/><rect class="pp" x="120" y="52" width="80" height="108"/><rect class="ac" x="120" y="52" width="80" height="20"/>`+T(160,66,'Produkt','text-anchor="middle" class="wt sm"')+
+ `<path class="nl2" d="M130 86h60M130 104h50M130 118h54M130 132h44"/>`+T(40,60,'Name','class="sm"')+T(40,96,'Slogan','class="sm"')+T(40,132,'3 Kernnutzen','class="sm"')},
+screen(R){let o=`<rect class="pp" x="34" y="16" width="170" height="98" rx="4"/>`;for(let i=0;i<5;i++){const h=14+R()*56;o+=`<rect class="ac" x="${52+i*30}" y="${100-h}" width="18" height="${h}" rx="2"/>`}o+=head(240,70,10,'ac');for(let i=0;i<8;i++)o+=head(30+i*37,148,7,'mu op');return o},
+crazy8(R){let o='';for(let i=0;i<8;i++){const x=16+(i%4)*74,y=14+Math.floor(i/4)*80;o+=`<rect class="pp" x="${x}" y="${y}" width="68" height="74" rx="3"/>`;const s=Math.floor(R()*3),cx=x+34,cy=y+34;o+=s==0?`<circle class="ln" cx="${cx}" cy="${cy}" r="16"/>`:s==1?`<rect class="ln" x="${cx-18}" y="${cy-14}" width="36" height="28" rx="3"/><path class="ln" d="M${cx-12} ${cy}h24"/>`:`<path class="ln" d="M${cx-20} ${cy+10}l10-20 10 14 10-10 10 16"/>`;o+=`<path class="nl2" d="M${x+10} ${y+62}h${30+R()*20}"/>`}return o},
+board(R){let o='';const C=['It 1','It 2','It 3','It 4'],Rw=['Team A','Team B','Team C'];o+=`<rect class="acf" x="70" y="12" width="240" height="22"/>`;C.forEach((c,i)=>o+=T(100+i*60,27,c,'text-anchor="middle" class="sm b"'));
+ const cell={};Rw.forEach((r,j)=>{const y=34+j*44;o+=T(14,y+26,r,'class="sm b"')+`<path class="ln" d="M10 ${y+44}H310"/>`;C.forEach((c,i)=>{if(R()<.7){const x=100+i*60+(R()-.5)*14;o+=note(R,x,y+22,SC[3],22);cell[j+'-'+i]=[x,y+22]}})});
+ for(let i=0;i<5;i++)o+=`<path class="ln" d="M${70+i*60} 12V166"/>`;const k=Object.values(cell);for(let i=0;i<3&&k.length>3;i++){const a=k[Math.floor(R()*k.length)],b=k[Math.floor(R()*k.length)];if(a!==b)o+=`<path class="red" d="M${a[0]} ${a[1]}Q${(a[0]+b[0])/2+20} ${(a[1]+b[1])/2-20} ${b[0]} ${b[1]}"/>`}
+ return o+`<path class="ac" d="M250 160l7-7 7 7-7 7z"/>`},
+dialog(R,a,b){return head(90,104,13,'pp')+head(230,104,13,'ac')+`<rect class="pp" x="18" y="22" width="140" height="34" rx="14"/><path class="pp" d="M78 56l8 14 8-14"/>`+fit(88,44,a,124)+`<rect class="pp" x="162" y="22" width="140" height="34" rx="14"/><path class="pp" d="M222 56l8 14 8-14"/>`+fit(232,44,b,124)},
+dots(R,plain){let o='';const P=plain?[[50,40],[110,60],[175,35],[240,55],[285,110],[70,110],[140,125],[205,110],[260,155],[40,155]]:[[60,50],[160,50],[260,50],[60,124],[160,124],[260,124]];
+ P.forEach(([x,y],i)=>{o+=note(R,x,y,SC[i%5],plain?28:40);if(!plain){const k=Math.floor(R()*6);for(let j=0;j<k;j++)o+=`<circle class="ac" cx="${x-14+(j%3)*12}" cy="${y+26+Math.floor(j/3)*10}" r="4"/>`}});return o}
+};
+const V={
+'Wetterbericht':['cards',['Sonne','Heiter','Wolken','Regen','Gewitter']],'Ein-Wort-Check-in':['people',7,['müde','neugierig','gespannt','','wach','ok','motiviert']],'ESVP':['hist',['Explorer','Shopper','Vacationer','Prisoner']],'Fotokarten':['cards',['','','','','','']],'Energie-Skala':['scale',['1','2','3','4','5'],'wenig Energie','viel Energie'],
+'Personal Maps':['mind','Ich',['Familie','Hobbys','Werte','Arbeit','Ziele','Wohnort']],'Zwei Wahrheiten, eine Lüge':['cards',['Aussage 1','Aussage 2','Aussage 3']],'Marktplatz der Fähigkeiten':['cols',['Das kann ich','Das will ich lernen']],'Moving Motivators':['cards',['Neugier','Ehre','Akzeptanz','Meisterschaft','Macht','Freiheit','Verbundenheit','Ordnung','Ziel','Status']],
+'Teamlandkarte':['scale',['0','2','4','6','8','10+'],'Jahre dabei: neu','lange'],'Gemeinsamkeiten finden':['people',4,['Katze','Tee','','Rennrad']],'Zip Zap Zop':['people',9],'Kamera-Charade':['tiles'],'Ja, genau, und …':['people',6,['Ja, genau, und …','','','','','']],'Stretch & Breathe':['people',6],
+'Mad Sad Glad':['cols',['Mad','Sad','Glad']],'Start Stop Continue':['cols',['Start','Stop','Continue']],'Timeline':['timeline',['Woche 1','Woche 2'],true],'4L':['canvas',['Liked','Learned','Lacked','Longed for'],2],'Segelboot':['boat'],'Starfish':['star',['Mehr','Weniger','Anfangen','Aufhören','Beibehalten']],'Lean Coffee':['cols',['Offen','Läuft','Erledigt']],
+'5 Warum':['chain',['Problem','Warum?','Warum?','Warum?','Warum?','Ursache']],'Fischgräte (Ishikawa)':['fish',['Mensch','Methode','Technik','Umfeld']],'1-2-4-All':['groups'],'Einflusskreis':['circles',['Hinnehmen','Beeinflussen','Kontrollieren']],'Troika Consulting':['people',3,['Fragende:r','Berater:in','Berater:in']],'Fishbowl':['bowl'],
+'Dot-Voting':['dots'],'Maßnahmen: Wer, was, bis wann':['table',['Was','Wer','Bis wann'],4,'x'],'Fist of Five':['hist',['0','1','2','3','4','5']],'Impact-Effort-Matrix':['grid2','Aufwand','Wirkung',['Quick Wins','Große Projekte','Lückenfüller','Zeitfresser']],'Konsent-Runde':['chain',['Vorschlag','Fragen','Reaktionen','Einwände','Beschluss']],
+'ROTI':['hist',['0','1','2','3','4','5']],'Ein Satz zum Mitnehmen':['people',6,['Fokus!','','Mehr Pairing','','','Danke']],'Plus/Delta':['cols',['Plus','Delta']],'Helped, Hindered, Hypothesis':['cols',['Helped','Hindered','Hypothesis']],'Wertschätzungsrunde':['people',6,['Danke!','','','Danke!','','']],
+'Product Vision Board':['canvas',['Vision','Zielgruppe','Bedürfnisse','Produkt','Geschäftsziele'],4,1],'Elevator Pitch':['text',['Für ______, die ______,','ist ______ ein ______,','das ______.','Anders als ______ …']],'Cover Story':['cover'],'Remember the Future':['timeline',['Heute','','','In einem Jahr'],false],'Product Box':['box'],'OKR-Entwurf':['list','Objective',['KR 1: von 40 % auf 60 %','KR 2: …','KR 3: …']],
+'Rollen-Erwartungen':['cols',['Product Owner','Scrum Master','Entwicklung']],'RACI light':['table',['Aufgabe','PO','SM','Team','Mgmt'],5,'raci'],'Delegation Poker':['cards',['1','2','3','4','5','6','7']],'Team Canvas':['canvas',['Ziele','Werte','Rollen','Regeln','Stärken','Schwächen'],3],
+'Working Agreement':['list','Unsere Spielregeln',['Pünktlich starten','Fragen sind willkommen','Kernzeit 10–15 Uhr','Konflikte direkt ansprechen','Fokuszeit respektieren']],'Definition of Done':['list','Definition of Done',['Code reviewed','Tests grün','Doku aktualisiert','Vom PO abgenommen','Auf Staging deployed']],'Kommunikationsvereinbarung':['table',['Kanal','Wofür','Antwort in'],4,'x'],'Wertekarten':['cards',['Offenheit','Mut','Respekt','Fokus','Commitment','Vertrauen']],
+'Stakeholder-Map':['grid2','Interesse','Einfluss',['Zufriedenstellen','Eng einbinden','Beobachten','Informieren']],'Persona-Sketch':['canvas',['Persona','Ziele','Schmerzen','Kontext'],2],'Problem Statement':['text',['______ hat das Problem, dass ______,','wenn ______.','Das führt zu ______.']],'Impulsvortrag':['screen'],
+'User Story Map':['storymap'],'Example Mapping':['exmap'],'Event Storming light':['timeline',[],false,true],'Customer Journey':['timeline',['Entdecken','Vergleichen','Kaufen','Nutzen','Support'],true],'Release-Schnitt':['storymap'],'SPIDR-Splitting':['cards',['Spike','Path','Interface','Data','Rules']],'MoSCoW':['cols',['Must','Should','Could','Won’t']],
+'Magic Estimation':['scale',['1','2','3','5','8','13','21'],'klein','groß'],'Planning Poker':['cards',['1','2','3','5','8','13','?']],'T-Shirt-Größen':['cols',['XS','S','M','L','XL']],'How Might We':['text',['Wie könnten wir ______','für ______','erreichen, dass ______?']],'Empathy Map':['canvas',['Sagt','Denkt','Tut','Fühlt'],2],
+'Crazy 8s':['crazy8'],'Brainwriting 6-3-5':['table',['Idee 1','Idee 2','Idee 3'],6,'x'],'Lightning Demos':['screen'],'Kopfstand-Methode':['cols',['Wie wird es schlimmer?','Umgedreht']],'25/10 Crowd Sourcing':['table',['Idee','R1','R2','R3','R4','R5'],5,'num'],'Gallery Walk':['dots'],
+'Konfliktbarometer':['scale',['1','2','3','4','5','6','7','8','9','10'],'kaum belastend','stark belastend'],'Ziel & Rahmen klären':['list','Ablauf',['Anlass & Rahmen','Gesprächsregeln','Sichtweisen','Bedürfnisse','Lösungen','Vereinbarung']],'Gesprächsregeln vereinbaren':['list','Gesprächsregeln',['Ausreden lassen','Ich-Botschaften','Vertraulichkeit','Stopp-Recht für alle']],
+'Kontrollierter Dialog':['dialog','Ich sehe das so …','Du meinst also …'],'Perspektivwechsel':['dialog','Aus deiner Sicht …','Ja, das trifft es.'],'Konfliktlandkarte':['mind','Konflikt',['Team A','Team B','Führung','Kunde','Ressourcen']],'Eisberg-Modell':['ice'],'Gewaltfreie Kommunikation':['chain',['Beobachtung','Gefühl','Bedürfnis','Bitte']],
+'Bedürfnis-Matrix':['cols',['Gemeinsam','Unterschiedlich','Im Konflikt']],'Optionen ohne Bewertung':['dots',1],'Win-Win-Tafel':['table',['Option','Nutzen A','Nutzen B'],4,'num'],'Konfliktvereinbarung':['list','Vereinbarung',['Wer macht was ab wann','Wenn es wieder hakt …','Folgetermin in 6 Wochen']],'Blitzlicht':['people',6,['erleichtert','','offen','','skeptisch','']],
+'Business-Kontext':['screen'],'Produktvision & Top-Features':['screen'],'Architekturvision & Enabler':['screen'],'Arbeitsweisen-Update':['screen'],'Team-Breakouts':['canvas',['Team A','Team B','Team C','Team D'],2],'Kapazitätsplanung':['table',['Person','It 1','It 2','It 3','It 4'],5,'num10'],
+'PI-Ziele formulieren':['cols',['Verbindlich','Unverbindlich']],'Draft Plan Review':['screen'],'Program Board':['board'],'Scrum of Scrums':['people',5,['Team A','Team B','Team C','Team D','Team E']],'ROAM-Board':['canvas',['Resolved','Owned','Accepted','Mitigated'],2],'Management Review':['table',['Problem','Entscheidung','Wer'],4,'x'],
+'Business-Value-Bewertung':['table',['PI-Ziel','Business Value'],5,'num10'],'Confidence Vote':['hist',['1','2','3','4','5']],'PI-Planning-Retro':['cols',['Gut','Besser']]
+};
+function sk(m){const v=V[m.n]||['dots'];let s=0;for(const c of m.n)s=(s*31+c.charCodeAt(0))|0;
+ const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296};
+ return `<svg class="sk" viewBox="0 0 320 180" role="img" aria-label="Skizze: ${esc(m.n)}"><rect class="bg" x="1" y="1" width="318" height="178" rx="10"/>${DR[v[0]](R,...v.slice(1))}</svg>`}
+
+function tm(min){const[h,m]=S.start.split(':').map(Number);const t=(h*60+m+min)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+
+function render(){
+  const T=blocks.reduce((a,b)=>a+b.d,0),ms=blocks.filter(b=>b.m);
+  const title=S.topic.trim()||F[S.fmt].n;
+  $('band').innerHTML=`<div><h2>${esc(title)}</h2><div class="sub">${esc(F[S.fmt].n)} · ${esc(MODES[S.mode])} · ${S.size} Personen</div></div>
+  <div class="figs"><div><b>${tm(0)}–${tm(T)}</b><span>${dl(T)} gesamt</span></div><div><b>${ms.length}</b><span>Methoden</span></div><div><b>${blocks.filter(b=>b.pause).reduce((a,b)=>a+b.d,0)} Min.</b><span>Pausen</span></div></div>
+  <div class="flow" aria-hidden="true">${blocks.map(b=>`<i class="${b.pause?'p':''}" style="flex:${b.d}"></i>`).join('')}</div>`;
+  let t=0;
+  $('ag').innerHTML=blocks.map((b,i)=>{const s=t;t+=b.d;const w=Math.max(4,b.d/T*100).toFixed(1);
+    if(b.pause)return`<li class="pause"><div class="t">${tm(s)}<small>${b.d} Min.</small></div><div><h4>${b.lunch?'Mittagspause':'Pause'}</h4><div class="dur" style="width:${w}%"></div></div></li>`;
+    if(b.buf)return`<li><div class="t">${tm(s)}<small>${b.d} Min.</small></div><div><span class="ph">Puffer</span><h4>Offene Diskussion / Parkplatz</h4><p>Zeit für vertiefte Diskussion, Parkplatz-Themen oder Überziehung.</p><div class="dur" style="width:${w}%"></div></div></li>`;
+    const m=b.m,rem=S.mode!=='onsite'&&m.rt&&m.rt!=='—';
+    return`<li class="m"><div class="t">${tm(s)}<small>${b.d} Min.</small></div><div><span class="ph">${esc(P[b.ph])}</span><h4>${esc(m.n)}</h4><p>${esc(m.de)}</p><div class="dur" style="width:${w}%"></div>
+    <details><summary>Ablauf &amp; Material</summary><ol class="st">${m.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    ${m.ma!=='—'?`<p class="meta"><b>Material:</b> ${esc(m.ma)}</p>`:''}${rem?`<p class="meta"><b>${S.mode==='hybrid'?'Hybrid':'Remote'}:</b> ${esc(m.rt)}</p>`:''}<p class="meta"><b>Typisch:</b> ${m.d0}–${m.d1} Min., ${m.s0}–${m.s1} Personen</p></details>
+    <button type="button" class="btn re" data-i="${i}">Andere Methode</button></div><div class="pic">${sk(m)}</div></li>`}).join('');
+  const mat=new Set(S.mode==='onsite'?['Moderationskoffer','Timer oder Uhr gut sichtbar']:['Whiteboard-Tool (z. B. Miro, Mural, Conceptboard)','Videokonferenz mit Breakout-Rooms','Timer, im Bildschirm geteilt']);
+  if(S.mode==='hybrid'){mat.add('Raumkamera und gutes Mikrofon');mat.add('Laptop für jede Person vor Ort')}
+  ms.forEach(b=>b.m.ma.split(/, /).forEach(x=>{if(x!=='—'&&!(S.mode==='remote'))mat.add(x)}));
+  $('mat').innerHTML=[...mat].map(x=>`<li>${esc(x)}</li>`).join('');
+  const tips=[];
+  if(S.fmt==='pi'&&S.size>12)tips.push('Breakouts je Team, Plenum nur für Kontext, Reviews und Confidence Vote.');
+  if(S.fmt==='retro')tips.push('Mit der Prime Directive von Norm Kerth einsteigen: Alle haben nach bestem Wissen gehandelt.');
+  if(S.fmt==='conflict'){tips.push('Vorab Einzelgespräche mit allen Beteiligten führen und allparteilich moderieren – keine Lösungen vorgeben.','Ist der Konflikt verhärtet (ab Stufe 4 nach Glasl), externe Mediation hinzuziehen.');if(S.size>8)tips.push('Konfliktklärung funktioniert am besten im kleinen Kreis – nur direkt Beteiligte einladen.')}
+  if(S.fmt==='pi'){tips.push('Business Owner und Product Management müssen die ganze Zeit anwesend sein.','Ein vollständiges PI Planning dauert meist zwei Tage. Für Tag 2 einen eigenen Durchlauf generieren: Draft-Review, Management Review, Risiken, Confidence Vote.');if(+S.dur<240)tips.push('Für ein PI Planning unter einem halben Tag nur ein kleines Release Train mit gut vorbereitetem Backlog einplanen.');}
+  if(S.size>12&&S.fmt!=='pi')tips.push(`Bei ${S.size} Personen in Kleingruppen à 4–6 arbeiten und nur Ergebnisse ins Plenum holen.`);
+  if(S.size<=4)tips.push('Kleine Gruppe: Kleingruppenphasen weglassen, direkt gemeinsam arbeiten.');
+  if(S.mode==='remote')tips.push('Board vorab vorbereiten und 5 Minuten früher öffnen, damit alle Zugang testen können.','Stilles Schreiben mit sichtbarem Timer – das gleicht unterschiedliche Sprechgeschwindigkeiten aus.');
+  if(S.mode==='hybrid')tips.push('Remote-first moderieren: Auch die Leute vor Ort arbeiten am eigenen Laptop im selben Board.','Eine Person im Raum als „Anwalt der Remote-Teilnehmenden“ benennen.');
+  if(S.mode==='onsite')tips.push('Ergebnisse direkt am Ende fotografieren und am selben Tag teilen.');
+  if(T>=240)tips.push('Mit Puffer planen: Lange Workshops laufen fast immer über – lieber eine Methode streichen als hetzen.');
+  if(T<=60)tips.push('Kurzes Format: Ziel vorab schicken, damit alle gedanklich vorbereitet ankommen.');
+  tips.push('Ergebnisse und Maßnahmen innerhalb von 24 Stunden an alle schicken.');
+  $('tips').innerHTML=tips.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('lib').textContent=`Methodenbibliothek: ${M.length} Methoden, u. a. aus Retrospektiven, Liberating Structures, Management 3.0, Design Thinking, Mediation und SAFe. Zeiten werden automatisch auf die Gesamtdauer verteilt.`;
+  $('md').hidden=true;$('copied').hidden=true;
+}
+
+function md(){let t=0;const T=blocks.reduce((a,b)=>a+b.d,0);
+  let s=`# ${S.topic.trim()||F[S.fmt].n}\n\n${F[S.fmt].n} · ${MODES[S.mode]} · ${S.size} Personen · ${tm(0)}–${tm(T)} (${dl(T)})\n\n## Agenda\n\n`;
+  for(const b of blocks){const a=t;t+=b.d;
+    if(b.pause){s+=`- **${tm(a)}** (${b.d} Min.) – ${b.lunch?'Mittagspause':'Pause'}\n`;continue}
+    if(b.buf){s+=`- **${tm(a)}** (${b.d} Min.) – Puffer / Parkplatz\n`;continue}
+    s+=`- **${tm(a)}** (${b.d} Min.) – ${P[b.ph]}: **${b.m.n}**\n  ${b.m.de}\n${b.m.st.map((x,i)=>`  ${i+1}. ${x}`).join('\n')}\n`}
+  s+=`\n## Material\n\n${[...$('mat').querySelectorAll('li')].map(l=>'- '+l.textContent).join('\n')}\n\n## Moderationstipps\n\n${[...$('tips').querySelectorAll('li')].map(l=>'- '+l.textContent).join('\n')}\n`;
+  return s}
+
+function save(){try{localStorage.setItem('wsgen',JSON.stringify(S))}catch(e){}}
+$('f').addEventListener('change',e=>{const n=e.target.name||e.target.id;
+  if(n==='fmt')S.fmt=e.target.value;else if(n==='dur')S.dur=+e.target.value;else if(n==='mode')S.mode=e.target.value;else if(n==='size')S.size=+e.target.value;else if(n==='start'){S.start=e.target.value||'09:00';save();render();return}else return;
+  save();generate()});
+$('size').addEventListener('input',e=>{$('sizeo').value=e.target.value});
+$('topic').addEventListener('input',e=>{S.topic=e.target.value;save();render()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('seed').addEventListener('click',generate);
+$('ag').addEventListener('click',e=>{const btn=e.target.closest('.re');if(!btn)return;const b=blocks[+btn.dataset.i];
+  const used=new Set(blocks.filter(x=>x.m).map(x=>x.m.n));
+  let c=M.filter(m=>m.ph.includes(b.ph)&&!used.has(m.n)&&modeOk(m,S.mode)&&S.size>=m.s0&&S.size<=m.s1);
+  if(!c.length)c=M.filter(m=>m.ph.includes(b.ph)&&!used.has(m.n)&&modeOk(m,S.mode));
+  if(!c.length){btn.textContent='Keine Alternative';return}
+  const g=c.filter(m=>m.d0<=b.d&&b.d<=m.d1*1.5);b.m=rnd(g.length?g:c);render();
+  const nb=$('ag').querySelector(`[data-i="${btn.dataset.i}"]`);if(nb)nb.focus()});
+$('copy').addEventListener('click',()=>{const t=md();const n=$('copied');
+  navigator.clipboard.writeText(t).then(()=>{n.textContent='Agenda als Markdown kopiert.';n.hidden=false}).catch(()=>{const a=$('md');a.value=t;a.hidden=false;a.select();n.textContent='Kopieren nicht erlaubt – Text unten markieren und kopieren.';n.hidden=false})});
+generate();
+}
+</script>
+</body>
+</html>
