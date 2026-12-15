@@ -1,41 +1,51 @@
 <img src="public/favicon.svg" width="72" alt="">
 
-# Workshop-Generator
+# Workshop Generator
 
-Ein Generator für agile Workshops. Du wählst Format, Dauer, Teilnehmerzahl, Setting und Beginn und bekommst eine moderierbare Agenda mit Uhrzeiten, Pausen, Methoden, Ablaufschritten, Skizzen und Materialliste.
+[Deutsch](README.md) · **English**
 
-Alles läuft im Browser in einer einzigen HTML-Datei. Es gibt kein Backend, kein Tracking und keine externen Abhängigkeiten.
+A generator for agile workshops. Pick a format, duration, number of participants, setting and start time, and you get a ready-to-facilitate agenda with times, breaks, methods, step-by-step instructions, sketches and a materials list.
 
-## Funktionen
+Everything runs in the browser from a single HTML file. No backend, no tracking, no external dependencies.
 
-- **8 Formate:** Retrospektive, Team-Kickoff, Produktvision & Ziele, Story Mapping & Refinement, Ideenfindung, Team-Vereinbarungen, Konfliktklärung, PI Planning
-- **Dauer:** 45 Minuten bis 8 Stunden. Die Zeit wird automatisch auf die Phasen verteilt, mit Pausen, Mittagspause, Energizern und Puffer.
-- **Methodenbibliothek** aus Retrospektiven, Liberating Structures, Management 3.0, Design Thinking, Mediation und SAFe. Es werden nur Methoden vorgeschlagen, die zu Gruppengröße (2–150 Personen) und Setting (vor Ort, remote, hybrid) passen.
-- **Skizze zu jeder Methode:** Board, Flipchart oder Raumaufstellung als SVG, auch im Dunkelmodus.
-- **Einzelne Blöcke tauschen** mit „Andere Methode“, ohne dass sich die Zeitplanung verschiebt.
-- **Material und Moderationstipps** passend zu Format, Gruppe und Setting.
-- **Export als Markdown** für Wiki, Einladung oder Ticket.
-- Eingaben werden lokal im Browser gespeichert (`localStorage`).
+> The user interface and method descriptions are in German.
 
-## Lokal nutzen
+## Features
 
-`public/index.html` im Browser öffnen. Fertig.
+- **8 formats:** retrospective, team kickoff, product vision & goals, story mapping & refinement, ideation, team agreements, conflict resolution, PI Planning
+- **Duration:** 45 minutes to 8 hours. Time is distributed across the phases automatically, including breaks, a lunch break, energizers and buffer time.
+- **Method library** drawing on retrospectives, Liberating Structures, Management 3.0, design thinking, mediation and SAFe. Only methods that fit the group size (2–150 people) and setting (on-site, remote, hybrid) are suggested.
+- **A sketch for every method:** board, flipchart or room layout as SVG, in light and dark mode.
+- **Swap individual blocks** with “Andere Methode” (other method) without changing the schedule.
+- **Materials and facilitation tips** matched to format, group and setting.
+- **Export as Markdown** for a wiki, an invitation or a ticket.
+- Inputs are stored locally in the browser (`localStorage`).
 
-## Veröffentlichung
+## Use locally
 
-Die Pipeline in `.gitlab-ci.yml` veröffentlicht den Ordner `public/` bei jedem Push auf den Standard-Branch über GitLab Pages. Eine eigene Domain lässt sich unter **Deploy → Pages** eintragen.
+Open `public/index.html` in a browser. That's it.
 
-## Aufbau
+## Deployment
+
+The pipeline in `.gitlab-ci.yml` publishes the `public/` folder via GitLab Pages on every push to the default branch. A custom domain can be added under **Deploy → Pages**.
+
+## Structure
 
 ```
 public/
-  index.html     Generator (HTML, CSS, JavaScript und Methodendaten)
-  favicon.svg    Icon
-.gitlab-ci.yml   GitLab-Pages-Deployment
+  index.html     generator (HTML, CSS, JavaScript and method data)
+  favicon.svg    icon
+.gitlab-ci.yml   GitLab Pages deployment
+LICENSE          CC BY 4.0
+README.md        German README
 ```
 
-Methoden stehen im Array `RAW`, Formate in `F`, die Skizzen-Zuordnung in `V` – jeweils in `public/index.html`. Eine neue Methode braucht einen Eintrag in `RAW` (Name, Phasen, Min-/Max-Dauer, Gruppengröße, Setting, Beschreibung, Schritte, Material, Remote-Tipp) und optional einen in `V`.
+Methods live in the `RAW` array, formats in `F` and the sketch mapping in `V`, all in `public/index.html`. A new method needs an entry in `RAW` (name, phases, min/max duration, group size, setting, description, steps, materials, remote tip) and optionally one in `V`.
 
 ## Design
 
-Farben, Schrift und Regenbogenbalken folgen dem Erscheinungsbild von [crisisindata.org](https://crisisindata.org).
+Colours, typography and the rainbow bar follow the look of [crisisindata.org](https://crisisindata.org).
+
+## License
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) – © 2026 Torsten Albrecht. You may use, share and adapt this work, including commercially, as long as you give credit and link to the license. See [`LICENSE`](LICENSE) for details.
