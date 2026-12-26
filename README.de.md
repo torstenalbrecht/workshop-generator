@@ -35,7 +35,7 @@ public/
   favicon.svg    Icon
 .gitlab-ci.yml   GitLab-Pages-Deployment
 LICENSE          CC BY 4.0
-README.en.md     English README
+README.md        Englische README
 ```
 
 Methoden stehen im Array `RAW`, Formate in `F`, die Skizzen-Zuordnung in `V` – jeweils in `public/index.html`. Eine neue Methode braucht einen Eintrag in `RAW` (Name, Phasen, Min-/Max-Dauer, Gruppengröße, Setting, Beschreibung, Schritte, Material, Remote-Tipp) und optional einen in `V`.

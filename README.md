@@ -37,7 +37,7 @@ public/
   favicon.svg    icon
 .gitlab-ci.yml   GitLab Pages deployment
 LICENSE          CC BY 4.0
-README.md        German README
+README.de.md     German README
 ```
 
 Methods live in the `RAW` array, formats in `F` and the sketch mapping in `V`, all in `public/index.html`. A new method needs an entry in `RAW` (name, phases, min/max duration, group size, setting, description, steps, materials, remote tip) and optionally one in `V`.
