@@ -2,7 +2,7 @@
 
 # Workshop-Generator
 
-**Deutsch** · [English](README.en.md)
+[English](README.md) · **Deutsch**
 
 Ein Generator für agile Workshops. Du wählst Format, Dauer, Teilnehmerzahl, Setting und Beginn und bekommst eine moderierbare Agenda mit Uhrzeiten, Pausen, Methoden, Ablaufschritten, Skizzen und Materialliste.
 
