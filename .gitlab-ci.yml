@@ -1,9 +1,9 @@
-# Statische Seite aus public/ über GitLab Pages veröffentlichen
+# Publish the static page from public/ via GitLab Pages
 pages:
   stage: deploy
   image: alpine:latest
   script:
-    - echo "Veröffentliche public/ über GitLab Pages"
+    - echo "Publishing public/ via GitLab Pages"
   artifacts:
     paths:
       - public
