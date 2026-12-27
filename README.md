@@ -2,8 +2,6 @@
 
 # Workshop Generator
 
-**English** · [Deutsch](README.de.md)
-
 A generator for agile workshops. Pick a format, duration, number of participants, setting and start time, and you get a ready-to-facilitate agenda with times, breaks, methods, step-by-step instructions, sketches and a materials list.
 
 Everything runs in the browser from a single HTML file. No backend, no tracking, no external dependencies.
@@ -37,7 +35,6 @@ public/
   favicon.svg    icon
 .gitlab-ci.yml   GitLab Pages deployment
 LICENSE          CC BY 4.0
-README.de.md     German README
 ```
 
 Methods live in the `RAW` array, formats in `F` and the sketch mapping in `V`, all in `public/index.html`. A new method needs an entry in `RAW` (name, phases, min/max duration, group size, setting, description, steps, materials, remote tip) and optionally one in `V`.
